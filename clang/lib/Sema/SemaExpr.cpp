@@ -22839,6 +22839,16 @@ bool Sema::CheckCaseExpression(Expr *E) {
   return false;
 }
 
+ExprResult Sema::ActOnForComprehension(SourceLocation ForLoc,
+                                       SourceLocation BodyLoc,
+                                       SourceLocation RBraceLoc) {
+  if (BodyLoc.isValid())
+    Diag(BodyLoc, diag::err_for_comprehension_unimplemented_body);
+  else
+    Diag(RBraceLoc, diag::err_for_comprehension_empty);
+  return CreateRecoveryExpr(ForLoc, RBraceLoc, {});
+}
+
 ExprResult Sema::CreateRecoveryExpr(SourceLocation Begin, SourceLocation End,
                                     ArrayRef<Expr *> SubExprs, QualType T) {
   if (!Context.getLangOpts().RecoveryAST)

@@ -9130,6 +9130,9 @@ public:
   concepts::TypeRequirement *BuildTypeRequirement(
       concepts::Requirement::SubstitutionDiagnostic *SubstDiag);
   concepts::NestedRequirement *BuildNestedRequirement(Expr *E);
+  ExprResult ActOnForComprehension(SourceLocation ForLoc, SourceLocation BodyLoc,
+                                   SourceLocation RBraceLoc);
+
   ExprResult ActOnRequiresExpr(SourceLocation RequiresKWLoc,
                                RequiresExprBodyDecl *Body,
                                SourceLocation LParenLoc,

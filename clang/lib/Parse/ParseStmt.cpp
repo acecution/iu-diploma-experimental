@@ -308,6 +308,8 @@ Retry:
     SemiError = "do/while";
     break;
   case tok::kw_for:                 // C99 6.8.5.3: for-statement
+    if (isForComprehensionStart())
+      return ParseExprStatement(StmtCtx);
     // Correct 'for template' to 'template for'.
     if (NextToken().is(tok::kw_template)) {
       Diag(Tok.getLocation(), diag::err_for_template)

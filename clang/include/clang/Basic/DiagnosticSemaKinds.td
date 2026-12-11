@@ -3262,6 +3262,11 @@ def err_non_temp_spec_requires_clause : Error<
   "unless it declares a function template">;
 def err_reference_to_function_with_unsatisfied_constraints : Error<
   "invalid reference to function %0: constraints not satisfied">;
+def err_for_comprehension_empty : Error<
+  "expected a generator in for-comprehension">;
+def err_for_comprehension_unimplemented_body : Error<
+  "for-comprehension bodies are not implemented yet">;
+
 def err_requires_expr_local_parameter_default_argument : Error<
   "default arguments not allowed for parameters of a requires expression">;
 def note_expr_requirement_expr_substitution_error : Note<

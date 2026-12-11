@@ -3475,6 +3475,10 @@ defm fine_grained_bitfield_accesses : BoolOption<"f", "fine-grained-bitfield-acc
   BothFlags<[], [ClangOption, CC1Option]>>,
   Group<f_clang_Group>;
 
+def fexperimental_for_comprehensions : Flag<["-"], "fexperimental-for-comprehensions">,
+  Group<f_clang_Group>, Visibility<[CC1Option]>,
+  HelpText<"Recognize experimental for-comprehension expressions in C++23 and later">,
+  MarshallingInfoFlag<LangOpts<"ForComprehensions">>;
 def fexperimental_relative_cxx_abi_vtables :
   Flag<["-"], "fexperimental-relative-c++-abi-vtables">,
   Group<f_clang_Group>, Visibility<[ClangOption, CC1Option]>,

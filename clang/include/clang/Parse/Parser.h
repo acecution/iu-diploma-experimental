@@ -4124,6 +4124,8 @@ private:
 
   /// Returns true if the next token cannot start an expression.
   bool isNotExpressionStart();
+  bool isForComprehensionStart();
+  ExprResult ParseForComprehension();
 
   /// Returns true if the next token would start a postfix-expression
   /// suffix.

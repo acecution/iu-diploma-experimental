@@ -292,10 +292,34 @@ Parser::ParseConstraintLogicalOrExpression(bool IsTrailingRequiresClause) {
   return LHS;
 }
 
+bool Parser::isForComprehensionStart() {
+  return Tok.is(tok::kw_for) && getLangOpts().ForComprehensions &&
+         getLangOpts().CPlusPlus23 && NextToken().is(tok::l_brace);
+}
+
+ExprResult Parser::ParseForComprehension() {
+  assert(isForComprehensionStart());
+  SourceLocation ForLoc = ConsumeToken();
+  BalancedDelimiterTracker Braces(*this, tok::l_brace);
+  if (Braces.consumeOpen())
+    return ExprError();
+
+  // Preserve the enclosing expression while the generator grammar is pending.
+  SourceLocation BodyLoc;
+  if (Tok.isNot(tok::r_brace)) {
+    BodyLoc = Tok.getLocation();
+    SkipUntil(tok::r_brace, StopBeforeMatch);
+  }
+  if (Braces.consumeClose())
+    return ExprError();
+  return Actions.ActOnForComprehension(ForLoc, BodyLoc,
+                                       Braces.getCloseLocation());
+}
+
 bool Parser::isNotExpressionStart() {
   tok::TokenKind K = Tok.getKind();
   if (K == tok::l_brace || K == tok::r_brace  ||
-      K == tok::kw_for  || K == tok::kw_while ||
+      (K == tok::kw_for && !isForComprehensionStart()) || K == tok::kw_while ||
       K == tok::kw_if   || K == tok::kw_else  ||
       K == tok::kw_goto || K == tok::kw_try)
     return true;
@@ -1182,6 +1206,11 @@ Parser::ParseCastExpression(CastParseKind ParseKind, bool isAddressOfOperand,
     return Res;
   }
 
+  case tok::kw_for:
+    if (!isForComprehensionStart())
+      goto ExpectedExpression;
+    Res = ParseForComprehension();
+    break;
   case tok::kw_co_await: {  // unary-expression: 'co_await' cast-expression
     if (NotPrimaryExpression)
       *NotPrimaryExpression = true;
