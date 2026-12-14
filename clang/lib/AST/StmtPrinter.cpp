@@ -3101,6 +3101,13 @@ void StmtPrinter::VisitHLSLOutArgExpr(HLSLOutArgExpr *Node) {
   PrintExpr(Node->getArgLValue());
 }
 
+void StmtPrinter::VisitMatchExpr(MatchExpr *Node) {
+  PrintExpr(Node->getCondition());
+  OS << "match";
+  Indent();
+  PrintStmt(Node->getBody());
+}
+
 //===----------------------------------------------------------------------===//
 // Stmt method implementations
 //===----------------------------------------------------------------------===//

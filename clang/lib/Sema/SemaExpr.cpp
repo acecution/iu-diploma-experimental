@@ -9672,6 +9672,10 @@ ExprResult Sema::ActOnConditionalOp(SourceLocation QuestionLoc,
       ColonLoc, result, VK, OK);
 }
 
+ExprResult Sema::ActOnMatchExpr(Expr* Condition, CompoundStmt* Body) {
+    return MatchExpr::Create(Context, Condition, Body);
+}
+
 bool Sema::IsInvalidSMECallConversion(QualType FromType, QualType ToType) {
   unsigned FromAttributes = 0, ToAttributes = 0;
   if (const auto *FromFn =

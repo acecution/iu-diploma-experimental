@@ -4122,6 +4122,8 @@ private:
                                  bool isVectorLiteral = false,
                                  bool *NotPrimaryExpression = nullptr);
 
+  ExprResult ParseMatchExpressionBody(Expr *LHS);
+
   /// Returns true if the next token cannot start an expression.
   bool isNotExpressionStart();
 

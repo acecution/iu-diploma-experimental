@@ -18754,6 +18754,15 @@ ExprResult TreeTransform<Derived>::TransformHLSLOutArgExpr(HLSLOutArgExpr *E) {
   return getDerived().TransformExpr(E->getArgLValue());
 }
 
+template <typename Derived>
+ExprResult TreeTransform<Derived>::TransformMatchExpr(MatchExpr *E) {
+  // We can transform the base expression and allow argument resolution to fill
+  // in the rest.
+  return getSema().ActOnMatchExpr(
+          getDerived().TransformExpr(E->getCondition()).get(),
+          static_cast<CompoundStmt*>(getDerived().TransformCompoundStmt(E->getBody()).get()));
+}
+
 } // end namespace clang
 
 #endif // LLVM_CLANG_LIB_SEMA_TREETRANSFORM_H

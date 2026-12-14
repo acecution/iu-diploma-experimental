@@ -193,6 +193,9 @@ def CXXReflectExpr : StmtNode<Expr>;
 // C++26 Expansion statement support expressions
 def CXXExpansionSelectExpr : StmtNode<Expr>;
 
+// Pattern Matching experimental
+def MatchExpr : StmtNode<Expr>;
+
 // Obj-C Expressions.
 def ObjCObjectLiteral : StmtNode<Expr, 1>;
 def ObjCStringLiteral : StmtNode<ObjCObjectLiteral>;

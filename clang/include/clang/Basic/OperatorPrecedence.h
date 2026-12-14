@@ -30,16 +30,17 @@ namespace prec {
     Conditional     = 3,    // ?
     LogicalOr       = 4,    // ||
     LogicalAnd      = 5,    // &&
-    InclusiveOr     = 6,    // |
-    ExclusiveOr     = 7,    // ^
-    And             = 8,    // &
-    Equality        = 9,    // ==, !=
-    Relational      = 10,   //  >=, <=, >, <
-    Spaceship       = 11,   // <=>
-    Shift           = 12,   // <<, >>
-    Additive        = 13,   // -, +
-    Multiplicative  = 14,   // *, /, %
-    PointerToMember = 15    // .*, ->*
+    Match           = 6,    // match
+    InclusiveOr     = 7,    // |
+    ExclusiveOr     = 8,    // ^
+    And             = 9,    // &
+    Equality        = 10,    // ==, !=
+    Relational      = 11,   //  >=, <=, >, <
+    Spaceship       = 12,   // <=>
+    Shift           = 13,   // <<, >>
+    Additive        = 14,   // -, +
+    Multiplicative  = 15,   // *, /, %
+    PointerToMember = 16    // .*, ->*
   };
 }
 

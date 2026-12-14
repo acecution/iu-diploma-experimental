@@ -7784,6 +7784,8 @@ public:
                                 SourceLocation ColonLoc, Expr *CondExpr,
                                 Expr *LHSExpr, Expr *RHSExpr);
 
+  ExprResult ActOnMatchExpr(Expr* Condition, CompoundStmt* Body);
+
   /// ActOnAddrLabel - Parse the GNU address of label extension: "&&foo".
   ExprResult ActOnAddrLabel(SourceLocation OpLoc, SourceLocation LabLoc,
                             LabelDecl *TheDecl);

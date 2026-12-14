@@ -1768,4 +1768,7 @@ def err_hlsl_number_literal_underflow : Error<
   "float literal has a magnitude that is too small to be represented as a float type">;
 def err_hlsl_rootsig_non_zero_flag : Error<"flag value is neither a literal 0 nor a named value">;
 
+// Custom
+def warn_my_patmat_message : Warning<"my custom diagnostic">, InGroup<DiagGroup<"custom">>;
+
 } // end of Parser diagnostics

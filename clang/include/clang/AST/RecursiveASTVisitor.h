@@ -4349,6 +4349,13 @@ bool RecursiveASTVisitor<Derived>::VisitOpenACCClauseList(
   return true;
 }
 
+template <typename Derived>
+bool RecursiveASTVisitor<Derived>::TraverseMatchExpr(MatchExpr *S, DataRecursionQueue *Queue) {
+    TRY_TO(TraverseStmt(S->getCondition()));
+    TRY_TO(TraverseStmt(S->getBody()));
+    return true;
+}
+
 DEF_TRAVERSE_STMT(OpenACCComputeConstruct,
                   { TRY_TO(TraverseOpenACCAssociatedStmtConstruct(S)); })
 DEF_TRAVERSE_STMT(OpenACCLoopConstruct,

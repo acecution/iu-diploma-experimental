@@ -24,12 +24,16 @@
 #include "clang/AST/Availability.h"
 #include "clang/AST/ExprCXX.h"
 #include "clang/AST/LocInfoType.h"
+#include "clang/AST/Stmt.h"
+#include "clang/Basic/DiagnosticParse.h"
 #include "clang/Basic/PrettyStackTrace.h"
+#include "clang/Basic/TokenKinds.h"
 #include "clang/Lex/LiteralSupport.h"
 #include "clang/Parse/Parser.h"
 #include "clang/Parse/RAIIObjectsForParser.h"
 #include "clang/Sema/DeclSpec.h"
 #include "clang/Sema/EnterExpressionEvaluationContext.h"
+#include "clang/Sema/Ownership.h"
 #include "clang/Sema/ParsedTemplate.h"
 #include "clang/Sema/Scope.h"
 #include "clang/Sema/SemaCUDA.h"
@@ -314,9 +318,13 @@ bool Parser::isFoldOperator(tok::TokenKind Kind) const {
 
 ExprResult
 Parser::ParseRHSOfBinaryExpression(ExprResult LHS, prec::Level MinPrec) {
-  prec::Level NextTokPrec = getBinOpPrecedence(Tok.getKind(),
-                                               GreaterThanIsOperator,
-                                               getLangOpts().CPlusPlus11);
+  prec::Level NextTokPrec;
+  if (Tok.is(tok::identifier) && Tok.getIdentifierInfo()->getName() == "match")
+    NextTokPrec = prec::Match;
+  else
+    NextTokPrec = getBinOpPrecedence(Tok.getKind(),
+                                     GreaterThanIsOperator,
+                                     getLangOpts().CPlusPlus11);
   SourceLocation ColonLoc;
 
   auto SavedType = PreferredType;
@@ -454,6 +462,11 @@ Parser::ParseRHSOfBinaryExpression(ExprResult LHS, prec::Level MinPrec) {
       }
     }
 
+    if (NextTokPrec == prec::Match) {
+      LHS = ParseMatchExpressionBody(LHS.get());
+      return ParseRHSOfBinaryExpression(LHS, MinPrec);
+    }
+
     PreferredType.enterBinary(Actions, Tok.getLocation(), LHS.get(),
                               OpToken.getKind());
     // Parse another leaf here for the RHS of the operator.
@@ -485,8 +498,11 @@ Parser::ParseRHSOfBinaryExpression(ExprResult LHS, prec::Level MinPrec) {
     // Remember the precedence of this operator and get the precedence of the
     // operator immediately to the right of the RHS.
     prec::Level ThisPrec = NextTokPrec;
-    NextTokPrec = getBinOpPrecedence(Tok.getKind(), GreaterThanIsOperator,
-                                     getLangOpts().CPlusPlus11);
+    if (Tok.is(tok::identifier) && Tok.getIdentifierInfo()->getName() == "match")
+      NextTokPrec = prec::Match;
+    else
+      NextTokPrec = getBinOpPrecedence(Tok.getKind(), GreaterThanIsOperator,
+                                       getLangOpts().CPlusPlus11);
 
     // Assignment and conditional expressions are right-associative.
     bool isRightAssoc = ThisPrec == prec::Conditional ||
@@ -501,6 +517,7 @@ Parser::ParseRHSOfBinaryExpression(ExprResult LHS, prec::Level MinPrec) {
           << /*LHS*/0 << PP.getSpelling(Tok) << Actions.getExprRange(RHS.get());
         RHS = ExprError();
       }
+
       // If this is left-associative, only parse things on the RHS that bind
       // more tightly than the current operator.  If it is right-associative, it
       // is okay, to bind exactly as tightly.  For example, compile A=B=C=D as
@@ -592,6 +609,17 @@ Parser::ParseCastExpression(CastParseKind ParseKind, bool isAddressOfOperand,
   if (NotCastExpr)
     Diag(Tok, diag::err_expected_expression);
   return Res;
+}
+
+ExprResult Parser::ParseMatchExpressionBody(Expr *LHS) {
+  StmtResult Body = ParseCompoundStatement();
+  if (Body.isInvalid()) {
+    SkipUntil(tok::r_brace);
+    return ExprError();
+  }
+
+  Diag(LHS->getBeginLoc(), diag::warn_my_patmat_message);
+  return Actions.ActOnMatchExpr(LHS, static_cast<CompoundStmt*>(Body.get()));
 }
 
 namespace {

@@ -5681,6 +5681,42 @@ public:
     return T->getStmtClass() == CXXExpansionSelectExprClass;
   }
 };
+
+class MatchExpr final : public Expr,
+                        private llvm::TrailingObjects<MatchExpr, Stmt *> {
+  friend TrailingObjects;
+
+  enum { CondOffset = 0, BodyOffset = 1, SubobjectsCount };
+
+  MatchExpr(const ASTContext& Ctx, Expr* Condition, CompoundStmt* Body);
+
+public:
+  static MatchExpr* Create(const ASTContext& Ctx, Expr* Condition, CompoundStmt* Body);
+
+  Expr * getCondition() const {
+    return static_cast<Expr*>(getTrailingObjects()[CondOffset]);
+  }
+
+  CompoundStmt* getBody() const {
+    return static_cast<CompoundStmt*>(getTrailingObjects()[CondOffset]);
+  }
+
+  SourceLocation getBeginLoc() const { return getCondition()->getBeginLoc(); }
+  SourceLocation getEndLoc() const { return getBody()->getEndLoc(); }
+
+  child_range children() {
+    return child_range(getTrailingObjects(), getTrailingObjects() + SubobjectsCount);
+  }
+
+  const_child_range children() const {
+    return const_child_range(getTrailingObjects(), getTrailingObjects() + SubobjectsCount);
+  }
+
+  static bool classof(const Stmt *T) {
+    return T->getStmtClass() == MatchExprClass;
+  }
+};
+
 } // namespace clang
 
 #endif // LLVM_CLANG_AST_EXPRCXX_H

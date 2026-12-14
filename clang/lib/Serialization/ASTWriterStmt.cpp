@@ -3370,3 +3370,8 @@ void ASTRecordWriter::FlushSubStmts() {
 
   StmtsToEmit.clear();
 }
+
+void ASTStmtWriter::VisitMatchExpr(MatchExpr *E) {
+    VisitExpr(E->getCondition());
+    VisitStmt(E->getBody());
+}

@@ -4744,3 +4744,8 @@ Done:
   assert(StmtStack.size() == PrevNumStmts + 1 && "Extra expressions on stack!");
   return StmtStack.pop_back_val();
 }
+
+void ASTStmtReader::VisitMatchExpr(MatchExpr *E) {
+    VisitExpr(E->getCondition());
+    VisitStmt(E->getBody());
+}
